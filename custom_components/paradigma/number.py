@@ -1,9 +1,9 @@
 """Number platform for Paradigma."""
 from homeassistant.components.number import NumberEntity
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.const import UnitOfTemperature, UnitOfPower
 from homeassistant.exceptions import HomeAssistantError
 from .const import DOMAIN, CONF_HK2, CONF_EMS
+from .device import controller_device_info
 import logging
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ class ParadigmaNumber(NumberEntity):
         self._address = address
         self._limit_reg = limit_reg
         self._unit_id = unit_id
-        self._entry_id = entry.entry_id
+        self._attr_device_info = controller_device_info(entry)
         self._attr_has_entity_name = True
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry.entry_id}_num_{address}_u{unit_id}"
@@ -48,10 +48,6 @@ class ParadigmaNumber(NumberEntity):
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         elif "ems" in key:
             self._attr_native_unit_of_measurement = UnitOfPower.WATT
-
-    @property
-    def device_info(self):
-        return DeviceInfo(identifiers={(DOMAIN, self._entry_id)}, name="Paradigma Heizung", manufacturer="Paradigma", model="SystaSmartC II")
 
     async def async_update(self):
         # Read the current value

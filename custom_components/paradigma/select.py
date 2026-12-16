@@ -1,8 +1,8 @@
 """Select platform for Paradigma (EMS Tariff)."""
 from homeassistant.components.select import SelectEntity
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.exceptions import HomeAssistantError
 from .const import DOMAIN, CONF_EMS
+from .device import controller_device_info
 
 OPTIONS_MAP = {
     0: "no_tariff",
@@ -19,16 +19,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class ParadigmaTariffSelect(SelectEntity):
     def __init__(self, hub, entry):
         self._hub = hub
-        self._entry_id = entry.entry_id
+        self._attr_device_info = controller_device_info(entry)
         self._attr_has_entity_name = True
         self._attr_translation_key = "ems_tariff"
         self._attr_unique_id = f"{entry.entry_id}_select_tariff_u2"
         self._attr_options = list(OPTIONS_MAP.values())
         self._attr_current_option = None
-
-    @property
-    def device_info(self):
-        return DeviceInfo(identifiers={(DOMAIN, self._entry_id)})
 
     async def async_update(self):
         res = await self.hass.async_add_executor_job(self._hub.read_holding_registers, 2, 1, 2)

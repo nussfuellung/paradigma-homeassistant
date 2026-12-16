@@ -5,8 +5,8 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityFeature,
 )
 from homeassistant.const import UnitOfTemperature, ATTR_TEMPERATURE, PRECISION_TENTHS
-from homeassistant.helpers.entity import DeviceInfo
 from .const import DOMAIN
+from .device import controller_device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class ParadigmaWaterHeater(WaterHeaterEntity):
     def __init__(self, hub, entry):
         self._hub = hub
-        self._entry_id = entry.entry_id
+        self._attr_device_info = controller_device_info(entry)
         self._attr_has_entity_name = True
         self._attr_translation_key = "dhw"
         self._attr_unique_id = f"{entry.entry_id}_wh_ww"
@@ -30,10 +30,6 @@ class ParadigmaWaterHeater(WaterHeaterEntity):
         self._attr_current_operation = "on"
         self._current_temp = None
         self._target_temp = None
-
-    @property
-    def device_info(self):
-        return DeviceInfo(identifiers={(DOMAIN, self._entry_id)}, name="Paradigma Heizung", manufacturer="Paradigma", model="SystaSmartC II")
 
     @property
     def current_temperature(self): return self._current_temp

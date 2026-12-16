@@ -2,18 +2,13 @@
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfTemperature, UnitOfEnergy, UnitOfPower, UnitOfTime, UnitOfMass
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator, UpdateFailed
-from homeassistant.helpers.entity import DeviceInfo
 from datetime import timedelta
 import logging
 from .const import DOMAIN, CONF_SOLAR, CONF_HK2, CONF_POOL, CONF_ROOM, CONF_BOILER, CONF_WOOD, CONF_EMS
+from .const import HK_STATUS_TABLES, hk_status_profile
+from .device import controller_device_info
 
 _LOGGER = logging.getLogger(__name__)
-
-STATUS_HK = { 
-    0: "off", 1: "outdoor_limit", 2: "room_limit", 3: "buffer_block", 
-    4: "dhw_priority", 6: "frost", 7: "solar_excess", 8: "preheat", 
-    9: "normal", 10: "comfort", 11: "reduced", 16: "station_dhw", 17: "screed", 25: "control_system"
-}
 
 STATUS_WW = { 
     0: "no_demand", 1: "loading", 2: "frost", 3: "waiting", 
@@ -137,6 +132,7 @@ class ParadigmaDataCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name="ParadigmaSensors", update_interval=timedelta(seconds=config.get("scan_interval", 30)))
         self.hub = hub
         self.config = config
+        self.hk_status_table = HK_STATUS_TABLES[hk_status_profile(config)]
 
     async def _async_update_data(self):
         data = {}
@@ -184,7 +180,7 @@ class ParadigmaSensor(CoordinatorEntity, SensorEntity):
         self._type = definition[4]
         self._reg_idx = definition[5]
         self._unit_id = definition[7]
-        self._entry_id = entry.entry_id
+        self._attr_device_info = controller_device_info(entry)
         
         self._attr_has_entity_name = True
         self._attr_translation_key = self._key
@@ -197,10 +193,6 @@ class ParadigmaSensor(CoordinatorEntity, SensorEntity):
             self._attr_state_class = SensorStateClass.MEASUREMENT
         else:
             self._attr_state_class = None
-
-    @property
-    def device_info(self):
-        return DeviceInfo(identifiers={(DOMAIN, self._entry_id)}, name="Paradigma Heizung", manufacturer="Paradigma", model="SystaSmartC II")
 
     @property
     def native_value(self):
@@ -218,7 +210,8 @@ class ParadigmaSensor(CoordinatorEntity, SensorEntity):
         if self._key == "error_code":
             return "no_error" if raw == 0 else str(raw)
 
-        if "status_hk" in self._type: return STATUS_HK.get(raw, str(raw))
+        if "status_hk" in self._type:
+            return self.coordinator.hk_status_table.get(raw, str(raw))
         if "status_ww" in self._type: return STATUS_WW.get(raw, str(raw))
         if "status_circ" in self._type: return STATUS_CIRC.get(raw, str(raw))
         if "status_solar" in self._type: return STATUS_SOLAR.get(raw, str(raw))
