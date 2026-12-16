@@ -1,7 +1,7 @@
 """Switch platform for Paradigma."""
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.helpers.entity import DeviceInfo
 from .const import DOMAIN
+from .device import controller_device_info
 
 SWITCHES = [
     ("dhw_enable", 4),   # Bit 4
@@ -19,20 +19,11 @@ class ParadigmaSwitch(SwitchEntity):
     def __init__(self, hub, key, address, entry):
         self._hub = hub
         self._address = address
-        self._entry_id = entry.entry_id
+        self._attr_device_info = controller_device_info(entry)
         self._attr_has_entity_name = True
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry.entry_id}_switch_{address}"
         self._is_on = False
-
-    @property
-    def device_info(self):
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._entry_id)},
-            name="Paradigma Heizung",
-            manufacturer="Paradigma",
-            model="SystaSmartC II",
-        )
 
     @property
     def is_on(self):

@@ -1,15 +1,33 @@
 """Config flow for Paradigma."""
-import voluptuous as vol
 import logging
+from typing import TYPE_CHECKING
+
+import voluptuous as vol
 from homeassistant.core import callback
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_NAME
-from homeassistant.components import dhcp
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 from .const import DOMAIN, DEFAULT_NAME, DEFAULT_PORT, DEFAULT_SLAVE_ID, CONF_SLAVE_ID
+from .const import CONF_CONTROLLER, CONTROLLER_PROFILES, controller_model
 from .const import CONF_SOLAR, CONF_HK2, CONF_POOL, CONF_ROOM, CONF_BOILER, CONF_WOOD, CONF_EMS
 from .hub import ParadigmaHub
 
+if TYPE_CHECKING:
+    from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+
 _LOGGER = logging.getLogger(__name__)
+
+CONTROLLER_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=list(CONTROLLER_PROFILES),
+        mode=SelectSelectorMode.DROPDOWN,
+    )
+)
+
 
 class ParadigmaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 2
@@ -17,7 +35,7 @@ class ParadigmaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def __init__(self):
         self.discovered_host = None
 
-    async def async_step_dhcp(self, discovery_info: dhcp.DhcpServiceInfo):
+    async def async_step_dhcp(self, discovery_info: "DhcpServiceInfo"):
         """Handle network auto-discovery via DHCP."""
         self.discovered_host = discovery_info.ip
         
@@ -103,18 +121,17 @@ class ParadigmaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.hass.async_add_executor_job(hub.close)
                 errors["base"] = "cannot_connect"
 
-        # Pre-fill host if discovered via DHCP
-        default_host = self.discovered_host if self.discovered_host else ""
-
+        schema = vol.Schema({
+            vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
+            vol.Required(CONF_HOST, default=self.discovered_host or ""): str,
+            vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
+            vol.Required(CONF_SLAVE_ID, default=DEFAULT_SLAVE_ID): int,
+            vol.Optional(CONF_CONTROLLER): CONTROLLER_SELECTOR,
+        })
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({
-                vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
-                vol.Required(CONF_HOST, default=default_host): str,
-                vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
-                vol.Required(CONF_SLAVE_ID, default=DEFAULT_SLAVE_ID): int,
-            }),
-            errors=errors
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            errors=errors,
         )
 
     @staticmethod
@@ -129,13 +146,20 @@ class ParadigmaOptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         if user_input is not None:
             new_data = {**self._config_entry.data, **user_input}
+            if CONF_CONTROLLER not in user_input:
+                new_data.pop(CONF_CONTROLLER, None)
             self.hass.config_entries.async_update_entry(self._config_entry, data=new_data)
             return self.async_create_entry(title="", data={})
 
         data = self._config_entry.data
+        model = controller_model(data)
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema({
+                vol.Optional(
+                    CONF_CONTROLLER,
+                    description={"suggested_value": model} if model else None,
+                ): CONTROLLER_SELECTOR,
                 vol.Optional(CONF_SOLAR, default=data.get(CONF_SOLAR, False)): bool,
                 vol.Optional(CONF_HK2, default=data.get(CONF_HK2, False)): bool,
                 vol.Optional(CONF_POOL, default=data.get(CONF_POOL, False)): bool,

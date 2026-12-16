@@ -6,7 +6,8 @@
         "data": {
           "host": "IP-Adresse",
           "port": "Port",
-          "slave_id": "Slave ID / Unit ID"
+          "slave_id": "Slave ID / Unit ID",
+          "controller": "Regler"
         },
         "description": "Gib die IP-Adresse deiner Heizung ein. Die Integration führt einen automatischen Scan durch, um deine verbauten Module (Solar, Holz, Wärmepumpe, etc.) von selbst zu erkennen!"
       }
@@ -24,6 +25,7 @@
           "port": "Port",
           "slave_id": "Slave ID",
           "solar_installed": "Solaranlage vorhanden",
+          "controller": "Regler",
           "hk2_installed": "Heizkreis 2 vorhanden",
           "pool_installed": "Schwimmbad vorhanden",
           "room_sensor_installed": "Raumfühler vorhanden",
@@ -170,7 +172,17 @@
           "reduced": "Absenken",
           "station_dhw": "Wohnungsstation Warmwasser",
           "screed": "Estrich",
-          "control_system": "Leitsystem"
+          "control_system": "Leitsystem",
+          "heating": "Heizbetrieb",
+          "push": "Anschieben der Heizkreispumpe",
+          "hold": "Vorhaltezeit",
+          "blocked": "Gesperrt",
+          "startup": "Messung bei Inbetriebnahme",
+          "cooling_excess": "Überschusswärme abführen oder kühlen",
+          "manual": "Manueller Betrieb",
+          "emergency": "Notbetrieb",
+          "not_installed": "Nicht installiert",
+          "cooling_active": "Kühlkreis aktiv"
         }
       },
       "status_hk2": {
@@ -189,7 +201,17 @@
           "reduced": "Absenken",
           "station_dhw": "Wohnungsstation Warmwasser",
           "screed": "Estrich",
-          "control_system": "Leitsystem"
+          "control_system": "Leitsystem",
+          "heating": "Heizbetrieb",
+          "push": "Anschieben der Heizkreispumpe",
+          "hold": "Vorhaltezeit",
+          "blocked": "Gesperrt",
+          "startup": "Messung bei Inbetriebnahme",
+          "cooling_excess": "Überschusswärme abführen oder kühlen",
+          "manual": "Manueller Betrieb",
+          "emergency": "Notbetrieb",
+          "not_installed": "Nicht installiert",
+          "cooling_active": "Kühlkreis aktiv"
         }
       },
       "status_ww": {

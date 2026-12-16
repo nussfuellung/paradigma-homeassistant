@@ -71,11 +71,12 @@ The integration connects to the heating controller (Unit ID 1 & Unit ID 2) and p
     * **Host:** IP address of your SystaSmartC/Comfort.
     * **Port:** Default is `502`.
     * **Unit ID:** Default is `1`.
+    * **Controller** (optional): SystaComfort II, Compact C, SystaSmartC or SystaSmartC II.
 4.  **Select your installed components:**
     * The integration will try to auto-detect your setup (e.g., HK2, Boiler).
     * Check or uncheck the boxes for **Solar**, **Heating Circuit 2**, **Pool**, **Room Sensors**, **Boiler**, **Wood/Pellet**, or **Heat Pump / EMS** to enable the respective sensors.
 
-> **Note:** You can change these settings at any time by clicking **"Configure"** on the integration entry.
+> **Note:** You can change these settings at any time by clicking **"Configure"** on the integration entry. After switching controller profiles, you may need to update automations that use the status of HK1 or HK2.
 
 ---
 
@@ -130,11 +131,12 @@ Die Integration verbindet sich mit dem Heizungsregler (Unit ID 1 & Unit ID 2) un
     * **IP-Adresse:** Die IP Ihrer SystaSmartC/Comfort im Netzwerk.
     * **Port:** Standard ist `502`.
     * **Unit ID:** Standard ist `1`.
+    * **Regler** (optional): SystaComfort II, Compact C, SystaSmartC oder SystaSmartC II.
 4.  **Wählen Sie Ihre installierten Komponenten:**
     * Die Integration versucht, Ihre Hardware (z.B. HK2, Kessel) automatisch zu erkennen.
     * Setzen oder entfernen Sie Haken bei **Solar**, **Heizkreis 2**, **Pool**, **Raumfühler**, **Kessel**, **Holz/Pellet** oder **Wärmepumpe / EMS**, um die entsprechenden Sensoren zu steuern.
 
-> **Hinweis:** Sie können diese Einstellungen jederzeit nachträglich ändern, indem Sie bei der Integration auf **"Konfigurieren"** klicken.
+> **Hinweis:** Sie können diese Einstellungen jederzeit nachträglich ändern, indem Sie bei der Integration auf **"Konfigurieren"** klicken. Nach einem Wechsel des Reglerprofils müssen Sie eventuell Automationen anpassen, die den Status von HK1 oder HK2 auswerten.
 
 ---
 
